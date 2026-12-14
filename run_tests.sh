@@ -1,64 +1,59 @@
 #!/usr/bin/env bash
-set -u
+set -euo pipefail
 
-ROOT="$HOME/cminor"
-SRC="$ROOT/src"
-TESTS="$ROOT/tests"
-OUT="$ROOT/m1_smoke/suite"
-mkdir -p "$OUT"
-
+export PYTHONPATH="src"
 pass=0
 fail=0
 
-for cm in "$TESTS"/*.cm; do
-    [[ -e "$cm" ]] || continue
-    base="$(basename "$cm" .cm)"
-    if [[ "$base" == err_* ]]; then
-        set +e
-        PYTHONPATH="$SRC" python3 "$SRC/cminorcc.py" --check "$cm" >/dev/null 2>&1
-        rc=$?
-        set -e
-        if [[ $rc -eq 1 ]]; then
-            echo "[PASS] $base (expected error exit=1)"
-            pass=$((pass + 1))
-        else
-            echo "[FAIL] $base (expected exit=1, got exit=$rc)"
-            fail=$((fail + 1))
-        fi
-    else
-        ssa="$OUT/$base.ssa"
-        asm="$OUT/$base.s"
-        obj="$OUT/$base.o"
-        bin="$OUT/$base"
+for cm in tests/t*.cm tests/extra/pos_*.cm; do
+    [ -e "$cm" ] || continue
+    name="$(basename "${cm%.cm}")"
+    exp_file="${cm%.cm}.exp"
+    expected="$(tr -d '[:space:]' < "$exp_file")"
 
-        if PYTHONPATH="$SRC" python3 "$SRC/cminorcc.py" --emit-backend-ir "$cm" -o "$ssa" && \
-           qbe -t amd64_sysv -o "$asm" "$ssa" && \
-           gcc -c "$asm" -o "$obj" && \
-           gcc -no-pie "$obj" -o "$bin"; then
-            set +e
-            "$bin"
-            exit_code=$?
-            set -e
-            exp_file="$TESTS/$base.exp"
-            if [[ -f "$exp_file" ]]; then
-                expected="$(tr -d '[:space:]' < "$exp_file")"
-                if [[ "$exit_code" == "$expected" ]]; then
-                    echo "[PASS] $base -> exit=$exit_code (expected $expected)"
-                    pass=$((pass + 1))
-                else
-                    echo "[FAIL] $base -> got exit=$exit_code, expected $expected"
-                    fail=$((fail + 1))
-                fi
-            else
-                echo "[PASS] $base -> exit=$exit_code"
-                pass=$((pass + 1))
-            fi
-        else
-            echo "[FAIL] $base (build error)"
-            fail=$((fail + 1))
-        fi
+    ssa="/tmp/${name}_$$.ssa"
+    s="/tmp/${name}_$$.s"
+    o="/tmp/${name}_$$.o"
+    bin="/tmp/${name}_$$"
+
+    python3 src/cminorcc.py --emit-backend-ir "$cm" -o "$ssa"
+    qbe -t amd64_sysv -o "$s" "$ssa"
+    gcc -c "$s" -o "$o"
+    gcc -no-pie "$o" -o "$bin"
+
+    set +e
+    "$bin"
+    actual=$?
+    set -e
+
+    rm -f "$ssa" "$s" "$o" "$bin"
+
+    if [ "$actual" -eq "$expected" ]; then
+        echo "[PASS] $name -> exit=$actual (expected $expected)"
+        pass=$((pass + 1))
+    else
+        echo "[FAIL] $name -> exit=$actual (expected $expected)"
+        fail=$((fail + 1))
+    fi
+done
+
+for cm in tests/err_*.cm tests/extra/err_extra_*.cm; do
+    [ -e "$cm" ] || continue
+    name="$(basename "${cm%.cm}")"
+
+    set +e
+    python3 src/cminorcc.py --check "$cm" >/dev/null 2>&1
+    actual=$?
+    set -e
+
+    if [ "$actual" -eq 1 ]; then
+        echo "[PASS] $name (expected error exit=1)"
+        pass=$((pass + 1))
+    else
+        echo "[FAIL] $name (got exit=$actual, expected 1)"
+        fail=$((fail + 1))
     fi
 done
 
 echo "Summary: $pass passed, $fail failed"
-[[ $fail -eq 0 ]]
+[ "$fail" -eq 0 ]
