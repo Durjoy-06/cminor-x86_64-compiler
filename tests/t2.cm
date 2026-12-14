@@ -1,0 +1,6 @@
+// simple test with comment
+int main(void) {
+    int x = 10;
+    /* inline block comment */
+    return x;
+}

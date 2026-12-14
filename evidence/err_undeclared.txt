@@ -1,0 +1,1 @@
+NAME_ERROR [tests/err_undeclared.cm:2:12]: Undeclared variable 'y'

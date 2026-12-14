@@ -1,0 +1,300 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [7 0 R 9 0 R 11 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+6 0 obj
+<< /Length 6683 >>
+stream
+BT /F2 8.0 Tf 0.15 0.39 0.92 rg 45.0 745.0 Td (COMPILER ENGINEERING & VERIFICATION) Tj ET
+BT /F2 16.5 Tf 0.06 0.09 0.16 rg 45.0 729.0 Td (C Minor Compiler Technical Report) Tj ET
+BT /F1 9.0 Tf 0.30 0.36 0.45 rg 45.0 711.0 Td (Architecture, Language Features, Project Layout, Build Commands, and Regression) Tj ET
+BT /F1 9.0 Tf 0.30 0.36 0.45 rg 45.0 699.0 Td (Verification on Linux x86-64) Tj ET
+0.6 w 0.80 0.84 0.88 RG 45 691.0 m 567 691.0 l S
+BT /F2 11.5 Tf 0.06 0.09 0.16 rg 45.0 673.0 Td (1. Executive Summary) Tj ET
+0.5 w 0.88 0.91 0.94 RG 45 669.0 m 567 669.0 l S
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 657.0 Td (This report documents the design, implementation, and verification of a compiler for) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 644.0 Td (the C Minor programming language targeting Linux x86-64. The compiler translates C) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 631.0 Td (Minor source files \(.cm\) into native executable binaries through a structured) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 618.0 Td (pipeline consisting of lexical analysis, parsing, semantic checking, intermediate) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 605.0 Td (representation \(Student IR and QBE SSA\), and native code generation and linking via) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 592.0 Td (QBE and GCC.) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 576.0 Td (The automated regression suite \(run_tests.sh\) validates both positive execution tests) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 563.0 Td (\(t1 - t7\) and negative semantic error tests \(err_*\), achieving 11 passed, 0 failed) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 550.0 Td (\(100% pass rate\).) Tj ET
+BT /F2 11.5 Tf 0.06 0.09 0.16 rg 45.0 530.0 Td (2. Compiler Architecture & Pipeline) Tj ET
+0.5 w 0.88 0.91 0.94 RG 45 526.0 m 567 526.0 l S
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 514.0 Td (The toolchain is orchestrated by src/cminorcc.py and follows a six-stage lowering) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 501.0 Td (pipeline:) Tj ET
+0.97 0.98 0.99 rg 45.0 460.0 522.0 33.0 re f
+0.5 w 0.85 0.88 0.92 RG 45.0 460.0 522.0 33.0 re S
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 483.0 Td (C Minor Source \(.cm\) -> Lexer & Parser -> Semantic Analyzer \(sema.py\) -> Student IR &) Tj ET
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 471.5 Td (QBE IL \(.ssa\) -> QBE \(amd64_sysv .s\) -> GCC \(.o / Executable\)) Tj ET
+0.94 0.96 1.0 rg 45.0 430.0 522.0 18.0 re f
+0.5 w 0.78 0.83 0.88 RG 45.0 430.0 522.0 18.0 re S
+BT /F2 8.5 Tf 0.12 0.23 0.55 rg 50.0 435.0 Td (Stage / Component) Tj ET
+BT /F2 8.5 Tf 0.12 0.23 0.55 rg 145.0 435.0 Td (File\(s\)) Tj ET
+BT /F2 8.5 Tf 0.12 0.23 0.55 rg 270.0 435.0 Td (Core Responsibility) Tj ET
+0.5 w 0.80 0.84 0.88 RG 45.0 402.0 522.0 30.0 re S
+BT /F2 8.2 Tf 0.06 0.09 0.16 rg 50.0 424.0 Td (CLI Driver) Tj ET
+BT /F3 8.0 Tf 0.18 0.22 0.28 rg 145.0 424.0 Td (src/cminorcc.py) Tj ET
+BT /F1 8.3 Tf 0.12 0.16 0.22 rg 270.0 424.0 Td (Handles CLI arguments, --check semantic-only) Tj ET
+BT /F1 8.3 Tf 0.12 0.16 0.22 rg 270.0 413.0 Td (validation mode, and output file generation.) Tj ET
+0.5 w 0.80 0.84 0.88 RG 45.0 361.0 522.0 41.0 re S
+BT /F2 8.2 Tf 0.06 0.09 0.16 rg 50.0 394.0 Td (Lexer & Parser) Tj ET
+BT /F3 8.0 Tf 0.18 0.22 0.28 rg 145.0 394.0 Td (src/lexer.py,) Tj ET
+BT /F3 8.0 Tf 0.18 0.22 0.28 rg 145.0 383.0 Td (src/parser.py) Tj ET
+BT /F1 8.3 Tf 0.12 0.16 0.22 rg 270.0 394.0 Td (Converts raw C Minor source into tokens and builds an) Tj ET
+BT /F1 8.3 Tf 0.12 0.16 0.22 rg 270.0 383.0 Td (AST for functions, blocks, declarations, loops,) Tj ET
+BT /F1 8.3 Tf 0.12 0.16 0.22 rg 270.0 372.0 Td (conditionals, and expressions.) Tj ET
+0.5 w 0.80 0.84 0.88 RG 45.0 320.0 522.0 41.0 re S
+BT /F2 8.2 Tf 0.06 0.09 0.16 rg 50.0 353.0 Td (Semantic) Tj ET
+BT /F2 8.2 Tf 0.06 0.09 0.16 rg 50.0 342.0 Td (Analyzer) Tj ET
+BT /F3 8.0 Tf 0.18 0.22 0.28 rg 145.0 353.0 Td (src/sema.py) Tj ET
+BT /F1 8.3 Tf 0.12 0.16 0.22 rg 270.0 353.0 Td (Enforces lexical scoping, declarations, int) Tj ET
+BT /F1 8.3 Tf 0.12 0.16 0.22 rg 270.0 342.0 Td (main\(void\), up to 6 params, duplicate params, void) Tj ET
+BT /F1 8.3 Tf 0.12 0.16 0.22 rg 270.0 331.0 Td (return rules, and loop-only break/continue.) Tj ET
+0.5 w 0.80 0.84 0.88 RG 45.0 290.0 522.0 30.0 re S
+BT /F2 8.2 Tf 0.06 0.09 0.16 rg 50.0 312.0 Td (Code Generator) Tj ET
+BT /F3 8.0 Tf 0.18 0.22 0.28 rg 145.0 312.0 Td (src/codegen.py) Tj ET
+BT /F1 8.3 Tf 0.12 0.16 0.22 rg 270.0 312.0 Td (Emits human-readable Student IR alongside QBE SSA) Tj ET
+BT /F1 8.3 Tf 0.12 0.16 0.22 rg 270.0 301.0 Td (\(alloc4, loadw, storew, call, jnz, jmp, ret\).) Tj ET
+0.5 w 0.80 0.84 0.88 RG 45.0 249.0 522.0 41.0 re S
+BT /F2 8.2 Tf 0.06 0.09 0.16 rg 50.0 282.0 Td (Backend & Linker) Tj ET
+BT /F3 8.0 Tf 0.18 0.22 0.28 rg 145.0 282.0 Td (qbe, gcc) Tj ET
+BT /F1 8.3 Tf 0.12 0.16 0.22 rg 270.0 282.0 Td (Lowers QBE SSA to System V AMD64 assembly \(-t) Tj ET
+BT /F1 8.3 Tf 0.12 0.16 0.22 rg 270.0 271.0 Td (amd64_sysv\), assembles to .o, and links \(-no-pie\)) Tj ET
+BT /F1 8.3 Tf 0.12 0.16 0.22 rg 270.0 260.0 Td (into an executable.) Tj ET
+BT /F2 11.5 Tf 0.06 0.09 0.16 rg 45.0 233.0 Td (3. Implemented Language Features) Tj ET
+0.5 w 0.88 0.91 0.94 RG 45 229.0 m 567 229.0 l S
+BT /F2 10.0 Tf 0.12 0.23 0.55 rg 45.0 217.0 Td (3.1 Functions, Recursion, and Calling Convention) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 204.0 Td (Supports int and void function return types and requires int main\(void\) as the) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 191.0 Td (program entry point.) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 175.0 Td (Supports direct and recursive function calls as well as multi-argument calls lowered) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 162.0 Td (according to the System V AMD64 ABI \(%edi, %esi, etc.\).) Tj ET
+BT /F2 10.0 Tf 0.12 0.23 0.55 rg 45.0 146.0 Td (3.2 Scoping and Variable Declarations) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 133.0 Td (Supports block-scoped local variable declarations with optional initializers.) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 117.0 Td (Rejects duplicate declarations within the same lexical scope and catches references) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 104.0 Td (to undeclared variables.) Tj ET
+BT /F2 10.0 Tf 0.12 0.23 0.55 rg 45.0 88.0 Td (3.3 Control Flow and Loop Constructs) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 75.0 Td (Supports if / else conditional branching, while loops, and for loops, including) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 745.0 Td (nested loops.) Tj ET
+0.4 w 0.85 0.88 0.92 RG 45 42 m 567 42 l S
+BT /F1 8.2 Tf 0.40 0.45 0.52 rg 45.0 28.0 Td (C Minor Compiler Technical Report) Tj ET
+BT /F1 8.2 Tf 0.40 0.45 0.52 rg 495.0 28.0 Td (Page 1 of 3) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 5868 >>
+stream
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 729.0 Td (Supports break and continue statements lowered to loop exit and loop) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 716.0 Td (continuation/step labels respectively.) Tj ET
+BT /F2 10.0 Tf 0.12 0.23 0.55 rg 45.0 700.0 Td (3.4 Expressions and Short-Circuit Evaluation) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 687.0 Td (Supports arithmetic operators \(+, -, *, /, %\), relational/equality comparisons \(==,) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 674.0 Td (!=, <, <=, >, >=\), unary operators \(-, !\), and variable assignment.) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 658.0 Td (Implements short-circuit evaluation for logical && and || in codegen.py so the) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 645.0 Td (right-hand operand is skipped when the result is already determined by the left) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 632.0 Td (operand \(preventing unintended evaluation or division by zero\).) Tj ET
+BT /F2 10.0 Tf 0.12 0.23 0.55 rg 45.0 616.0 Td (3.5 Semantic Validation & Error Exit Status) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 603.0 Td (Returns a non-zero exit status \(1\) when --check or compilation encounters invalid) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 590.0 Td (semantics, including undeclared identifiers, duplicate parameters, returning values) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 577.0 Td (from void functions, or using break / continue outside a loop.) Tj ET
+BT /F2 11.5 Tf 0.06 0.09 0.16 rg 45.0 557.0 Td (4. Project Directory Tree) Tj ET
+0.5 w 0.88 0.91 0.94 RG 45 553.0 m 567 553.0 l S
+0.97 0.98 0.99 rg 45.0 447.0 522.0 102.0 re f
+0.5 w 0.85 0.88 0.92 RG 45.0 447.0 522.0 102.0 re S
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 539.0 Td (~/cminor/) Tj ET
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 527.5 Td (??? README.md) Tj ET
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 516.0 Td (??? run_tests.sh) Tj ET
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 504.5 Td (??? docs/TECHNICAL_REPORT.md & TECHNICAL_REPORT.pdf) Tj ET
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 493.0 Td (??? evidence/err_undeclared.txt & t7/) Tj ET
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 481.5 Td (??? src/cminorcc.py, lexer.py, parser.py, sema.py, codegen.py) Tj ET
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 470.0 Td (??? tests/err_*.cm, t1.cm ... t7.cm, t1.exp ... t7.exp) Tj ET
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 458.5 Td (??? m1_smoke/suite/t1.ssa, t1.s, t1.o, t1 ...) Tj ET
+BT /F2 11.5 Tf 0.06 0.09 0.16 rg 45.0 427.0 Td (5. Exact Build & Test Commands) Tj ET
+0.5 w 0.88 0.91 0.94 RG 45 423.0 m 567 423.0 l S
+BT /F2 10.0 Tf 0.12 0.23 0.55 rg 45.0 411.0 Td (5.1 Run the Full Regression Suite) Tj ET
+0.97 0.98 0.99 rg 45.0 373.0 522.0 33.0 re f
+0.5 w 0.85 0.88 0.92 RG 45.0 373.0 522.0 33.0 re S
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 396.0 Td (chmod +x ~/cminor/run_tests.sh) Tj ET
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 384.5 Td (~/cminor/run_tests.sh) Tj ET
+BT /F2 10.0 Tf 0.12 0.23 0.55 rg 45.0 357.0 Td (5.2 Semantic Check Only \(--check\)) Tj ET
+0.97 0.98 0.99 rg 45.0 307.5 522.0 44.5 re f
+0.5 w 0.85 0.88 0.92 RG 45.0 307.5 522.0 44.5 re S
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 342.0 Td (PYTHONPATH="$HOME/cminor/src" python3 "$HOME/cminor/src/cminorcc.py" --check) Tj ET
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 330.5 Td ("$HOME/cminor/tests/err_undeclared.cm") Tj ET
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 319.0 Td (echo "exit=$?") Tj ET
+BT /F2 10.0 Tf 0.12 0.23 0.55 rg 45.0 291.5 Td (5.3 Compile, Lower, Assemble, Link, and Run a Single Program \(t5.cm\)) Tj ET
+0.97 0.98 0.99 rg 45.0 184.5 522.0 102.0 re f
+0.5 w 0.85 0.88 0.92 RG 45.0 184.5 522.0 102.0 re S
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 276.5 Td (mkdir -p "$HOME/cminor/m1_smoke/suite") Tj ET
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 265.0 Td (PYTHONPATH="$HOME/cminor/src" python3 "$HOME/cminor/src/cminorcc.py") Tj ET
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 253.5 Td ("$HOME/cminor/tests/t5.cm" -o "$HOME/cminor/m1_smoke/suite/t5.ssa") Tj ET
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 242.0 Td (qbe -t amd64_sysv -o "$HOME/cminor/m1_smoke/suite/t5.s") Tj ET
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 230.5 Td ("$HOME/cminor/m1_smoke/suite/t5.ssa") Tj ET
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 219.0 Td (gcc -c "$HOME/cminor/m1_smoke/suite/t5.s" -o "$HOME/cminor/m1_smoke/suite/t5.o") Tj ET
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 207.5 Td (gcc -no-pie "$HOME/cminor/m1_smoke/suite/t5.o" -o "$HOME/cminor/m1_smoke/suite/t5") Tj ET
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 196.0 Td ("$HOME/cminor/m1_smoke/suite/t5" ; echo "exit=$?") Tj ET
+BT /F2 10.0 Tf 0.12 0.23 0.55 rg 45.0 168.5 Td (5.4 Inspect Generated QBE IL \(.ssa\) and Assembly \(.s\)) Tj ET
+0.97 0.98 0.99 rg 45.0 130.5 522.0 33.0 re f
+0.5 w 0.85 0.88 0.92 RG 45.0 130.5 522.0 33.0 re S
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 153.5 Td (cat "$HOME/cminor/m1_smoke/suite/t5.ssa") Tj ET
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 52.0 142.0 Td (cat "$HOME/cminor/m1_smoke/suite/t5.s") Tj ET
+BT /F2 11.5 Tf 0.06 0.09 0.16 rg 45.0 110.5 Td (6. Test Suite & Verification Results) Tj ET
+0.5 w 0.88 0.91 0.94 RG 45 106.5 m 567 106.5 l S
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 94.5 Td (Regression tests live in ~/cminor/tests and are executed via ~/cminor/run_tests.sh,) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 81.5 Td (writing build and runtime artifacts under ~/cminor/m1_smoke/suite. Negative tests) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 745.0 Td (\(err_*.cm\) are checked with cminorcc.py --check for exit code 1, while positive tests) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 732.0 Td (\(t1.cm - t7.cm\) are compiled via cminorcc.py -> qbe -> gcc and compared against .exp) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 719.0 Td (exit codes.) Tj ET
+0.4 w 0.85 0.88 0.92 RG 45 42 m 567 42 l S
+BT /F1 8.2 Tf 0.40 0.45 0.52 rg 45.0 28.0 Td (C Minor Compiler Technical Report) Tj ET
+BT /F1 8.2 Tf 0.40 0.45 0.52 rg 495.0 28.0 Td (Page 2 of 3) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Length 6859 >>
+stream
+0.94 0.96 1.0 rg 45.0 689.0 522.0 18.0 re f
+0.5 w 0.78 0.83 0.88 RG 45.0 689.0 522.0 18.0 re S
+BT /F2 8.2 Tf 0.12 0.23 0.55 rg 50.0 694.0 Td (Test Case) Tj ET
+BT /F2 8.2 Tf 0.12 0.23 0.55 rg 145.0 694.0 Td (Test Type) Tj ET
+BT /F2 8.2 Tf 0.12 0.23 0.55 rg 242.0 694.0 Td (Purpose / Coverage) Tj ET
+BT /F2 8.2 Tf 0.12 0.23 0.55 rg 435.0 694.0 Td (Expected) Tj ET
+BT /F2 8.2 Tf 0.12 0.23 0.55 rg 482.0 694.0 Td (Actual) Tj ET
+BT /F2 8.2 Tf 0.12 0.23 0.55 rg 528.0 694.0 Td (Status) Tj ET
+0.5 w 0.80 0.84 0.88 RG 45.0 674.0 522.0 17.0 re S
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 50.0 683.0 Td (err_undeclared) Tj ET
+BT /F1 8.0 Tf 0.18 0.22 0.28 rg 145.0 683.0 Td (Negative \(--check\)) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 242.0 683.0 Td (Undeclared identifier detection) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 435.0 683.0 Td (Exit 1) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 482.0 683.0 Td (Exit 1) Tj ET
+BT /F2 8.1 Tf 0.08 0.50 0.24 rg 528.0 683.0 Td (PASS) Tj ET
+0.5 w 0.80 0.84 0.88 RG 45.0 657.0 522.0 17.0 re S
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 50.0 666.0 Td (err_break_outside) Tj ET
+BT /F1 8.0 Tf 0.18 0.22 0.28 rg 145.0 666.0 Td (Negative \(--check\)) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 242.0 666.0 Td (break placed outside a loop) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 435.0 666.0 Td (Exit 1) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 482.0 666.0 Td (Exit 1) Tj ET
+BT /F2 8.1 Tf 0.08 0.50 0.24 rg 528.0 666.0 Td (PASS) Tj ET
+0.5 w 0.80 0.84 0.88 RG 45.0 629.0 522.0 28.0 re S
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 50.0 649.0 Td (err_dup_param) Tj ET
+BT /F1 8.0 Tf 0.18 0.22 0.28 rg 145.0 649.0 Td (Negative \(--check\)) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 242.0 649.0 Td (Duplicate parameter name in) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 242.0 638.0 Td (signature) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 435.0 649.0 Td (Exit 1) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 482.0 649.0 Td (Exit 1) Tj ET
+BT /F2 8.1 Tf 0.08 0.50 0.24 rg 528.0 649.0 Td (PASS) Tj ET
+0.5 w 0.80 0.84 0.88 RG 45.0 601.0 522.0 28.0 re S
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 50.0 621.0 Td (err_void_ret) Tj ET
+BT /F1 8.0 Tf 0.18 0.22 0.28 rg 145.0 621.0 Td (Negative \(--check\)) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 242.0 621.0 Td (Returning a value from a void) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 242.0 610.0 Td (function) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 435.0 621.0 Td (Exit 1) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 482.0 621.0 Td (Exit 1) Tj ET
+BT /F2 8.1 Tf 0.08 0.50 0.24 rg 528.0 621.0 Td (PASS) Tj ET
+0.5 w 0.80 0.84 0.88 RG 45.0 573.0 522.0 28.0 re S
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 50.0 593.0 Td (t1) Tj ET
+BT /F1 8.0 Tf 0.18 0.22 0.28 rg 145.0 593.0 Td (Positive \(E2E\)) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 242.0 593.0 Td (Minimal program compilation and) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 242.0 582.0 Td (execution) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 435.0 593.0 Td (Exit 0) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 482.0 593.0 Td (Exit 0) Tj ET
+BT /F2 8.1 Tf 0.08 0.50 0.24 rg 528.0 593.0 Td (PASS) Tj ET
+0.5 w 0.80 0.84 0.88 RG 45.0 545.0 522.0 28.0 re S
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 50.0 565.0 Td (t2) Tj ET
+BT /F1 8.0 Tf 0.18 0.22 0.28 rg 145.0 565.0 Td (Positive \(E2E\)) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 242.0 565.0 Td (Local variables, arithmetic, and) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 242.0 554.0 Td (return value) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 435.0 565.0 Td (Exit 10) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 482.0 565.0 Td (Exit 10) Tj ET
+BT /F2 8.1 Tf 0.08 0.50 0.24 rg 528.0 565.0 Td (PASS) Tj ET
+0.5 w 0.80 0.84 0.88 RG 45.0 517.0 522.0 28.0 re S
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 50.0 537.0 Td (t3) Tj ET
+BT /F1 8.0 Tf 0.18 0.22 0.28 rg 145.0 537.0 Td (Positive \(E2E\)) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 242.0 537.0 Td (Conditional branching and loop) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 242.0 526.0 Td (accumulation) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 435.0 537.0 Td (Exit 15) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 482.0 537.0 Td (Exit 15) Tj ET
+BT /F2 8.1 Tf 0.08 0.50 0.24 rg 528.0 537.0 Td (PASS) Tj ET
+0.5 w 0.80 0.84 0.88 RG 45.0 500.0 522.0 17.0 re S
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 50.0 509.0 Td (t4) Tj ET
+BT /F1 8.0 Tf 0.18 0.22 0.28 rg 145.0 509.0 Td (Positive \(E2E\)) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 242.0 509.0 Td (Control flow and loop execution) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 435.0 509.0 Td (Exit 18) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 482.0 509.0 Td (Exit 18) Tj ET
+BT /F2 8.1 Tf 0.08 0.50 0.24 rg 528.0 509.0 Td (PASS) Tj ET
+0.5 w 0.80 0.84 0.88 RG 45.0 472.0 522.0 28.0 re S
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 50.0 492.0 Td (t5) Tj ET
+BT /F1 8.0 Tf 0.18 0.22 0.28 rg 145.0 492.0 Td (Positive \(E2E\)) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 242.0 492.0 Td (Recursive fact and multi-arg add) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 242.0 481.0 Td (calls) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 435.0 492.0 Td (Exit 130) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 482.0 492.0 Td (Exit 130) Tj ET
+BT /F2 8.1 Tf 0.08 0.50 0.24 rg 528.0 492.0 Td (PASS) Tj ET
+0.5 w 0.80 0.84 0.88 RG 45.0 444.0 522.0 28.0 re S
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 50.0 464.0 Td (t6) Tj ET
+BT /F1 8.0 Tf 0.18 0.22 0.28 rg 145.0 464.0 Td (Positive \(E2E\)) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 242.0 464.0 Td (Operator precedence and) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 242.0 453.0 Td (short-circuit && / ||) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 435.0 464.0 Td (Exit 14) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 482.0 464.0 Td (Exit 14) Tj ET
+BT /F2 8.1 Tf 0.08 0.50 0.24 rg 528.0 464.0 Td (PASS) Tj ET
+0.5 w 0.80 0.84 0.88 RG 45.0 416.0 522.0 28.0 re S
+BT /F3 8.0 Tf 0.06 0.09 0.16 rg 50.0 436.0 Td (t7) Tj ET
+BT /F1 8.0 Tf 0.18 0.22 0.28 rg 145.0 436.0 Td (Positive \(E2E\)) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 242.0 436.0 Td (Nested loops with break/continue) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 242.0 425.0 Td (and recursion) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 435.0 436.0 Td (Exit 18) Tj ET
+BT /F1 8.1 Tf 0.12 0.16 0.22 rg 482.0 436.0 Td (Exit 18) Tj ET
+BT /F2 8.1 Tf 0.08 0.50 0.24 rg 528.0 436.0 Td (PASS) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 404.0 Td (Summary: 11 passed, 0 failed \(100% pass rate\).) Tj ET
+BT /F2 11.5 Tf 0.06 0.09 0.16 rg 45.0 384.0 Td (7. Conclusion) Tj ET
+0.5 w 0.88 0.91 0.94 RG 45 380.0 m 567 380.0 l S
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 368.0 Td (The C Minor compiler successfully lowers valid C Minor programs to native Linux) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 355.0 Td (x86-64 binaries via QBE SSA and GCC while catching invalid constructs during semantic) Tj ET
+BT /F1 9.4 Tf 0.12 0.16 0.22 rg 45.0 342.0 Td (analysis. All 11 automated tests in run_tests.sh pass consistently.) Tj ET
+0.4 w 0.85 0.88 0.92 RG 45 42 m 567 42 l S
+BT /F1 8.2 Tf 0.40 0.45 0.52 rg 45.0 28.0 Td (C Minor Compiler Technical Report) Tj ET
+BT /F1 8.2 Tf 0.40 0.45 0.52 rg 495.0 28.0 Td (Page 3 of 3) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 10 0 R >>
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000128 00000 n 
+0000000198 00000 n 
+0000000273 00000 n 
+0000000341 00000 n 
+0000007075 00000 n 
+0000007221 00000 n 
+0000013140 00000 n 
+0000013286 00000 n 
+0000020197 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R >>
+startxref
+20345
+%%EOF

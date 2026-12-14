@@ -1,0 +1,1 @@
+int main(void) { int x = 25; int y = x + 2; return y - 2; }

@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.o
+*.s
+*.ssa
+m1_smoke/suite/*
+!m1_smoke/suite/.gitkeep
+*.tar.gz

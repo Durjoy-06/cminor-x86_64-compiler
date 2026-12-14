@@ -1,0 +1,47 @@
+func sum_to(int n) -> int:
+  t3 = n <= 0
+  br t3 ? then_1 : ifend_3
+@then_1:
+  ret 0
+@ifend_3:
+  t7 = n - 1
+  t9 = call sum_to(t7)
+  t11 = n + t9
+  ret t11
+func main() -> int:
+  total = 0
+  i = 0
+  jmp while_cond_4
+@while_cond_4:
+  t16 = i < 5
+  br t16 ? while_body_5 : while_end_6
+@while_body_5:
+  t19 = i + 1
+  i = t19
+  t22 = i == 3
+  br t22 ? then_7 : ifend_9
+@then_7:
+  jmp while_cond_4
+@ifend_9:
+  j = 0
+  jmp while_cond_10
+@while_cond_10:
+  t26 = j < 10
+  br t26 ? while_body_11 : while_end_12
+@while_body_11:
+  t29 = j + 1
+  j = t29
+  t32 = j == 3
+  br t32 ? then_13 : ifend_15
+@then_13:
+  jmp while_end_12
+@ifend_15:
+  t35 = total + 1
+  total = t35
+  jmp while_cond_10
+@while_end_12:
+  jmp while_cond_4
+@while_end_6:
+  t38 = call sum_to(4)
+  t40 = total + t38
+  ret t40

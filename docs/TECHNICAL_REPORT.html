@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>C Minor Compiler Technical Report</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 22mm 18mm 22mm 18mm;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: "Segoe UI", "DejaVu Sans", Arial, sans-serif;
+    font-size: 10pt;
+    line-height: 1.52;
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+  }
+  .kicker {
+    font-size: 8.5pt;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: #2563eb;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  h1.title {
+    font-size: 20pt;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 6px 0;
+    line-height: 1.2;
+  }
+  .subtitle {
+    font-size: 9.8pt;
+    color: #475569;
+    margin: 0 0 18px 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #2563eb;
+  }
+  h2 {
+    font-size: 12.8pt;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 20px 0 8px 0;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #cbd5e1;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: #1d4ed8;
+    margin: 14px 0 4px 0;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  p {
+    margin: 0 0 8px 0;
+  }
+  .pipeline-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #2563eb;
+    border-radius: 5px;
+    padding: 10px 12px;
+    font-family: Consolas, "DejaVu Sans Mono", monospace;
+    font-size: 8.6pt;
+    color: #0f172a;
+    margin: 10px 0 14px 0;
+    word-wrap: break-word;
+  }
+  pre.tree-box, pre.cmd-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 10px 12px;
+    font-family: Consolas, "DejaVu Sans Mono", monospace;
+    font-size: 8.4pt;
+    line-height: 1.45;
+    color: #0f172a;
+    margin: 6px 0 12px 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    margin: 10px 0 14px 0;
+    font-size: 9pt;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 7px 9px;
+    text-align: left;
+    vertical-align: top;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+  th {
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-weight: 700;
+  }
+  tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .status-pass {
+    color: #15803d;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .summary-box {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 8px 12px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 10px 0 16px 0;
+  }
+  code {
+    font-family: Consolas, "DejaVu Sans Mono", monospace;
+    font-size: 8.8pt;
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  @media print {
+    body {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="kicker">COMPILER ENGINEERING &amp; VERIFICATION</div>
+  <h1 class="title">C Minor Compiler Technical Report</h1>
+  <div class="subtitle">Architecture, Language Features, Project Layout, Build Commands, and Regression Verification on Linux x86-64</div>
+
+  <h2>1. Executive Summary</h2>
+  <p>This report documents the design, implementation, and verification of a compiler for the C Minor programming language targeting Linux x86-64. The compiler translates C Minor source files (<code>.cm</code>) into native executable binaries through a structured pipeline consisting of lexical analysis, parsing, semantic checking, intermediate representation (Student IR and QBE SSA), and native code generation and linking via QBE and GCC.</p>
+  <p>The automated regression suite (<code>run_tests.sh</code>) validates both positive execution tests (<code>t1</code> - <code>t7</code>) and negative semantic error tests (<code>err_*</code>), achieving <strong>11 passed, 0 failed (100% pass rate)</strong>.</p>
+
+  <h2>2. Compiler Architecture &amp; Pipeline</h2>
+  <p>The toolchain is orchestrated by <code>src/cminorcc.py</code> and follows a six-stage lowering pipeline:</p>
+  <div class="pipeline-box">C Minor Source (.cm) -&gt; Lexer &amp; Parser -&gt; Semantic Analyzer (sema.py) -&gt; Student IR &amp; QBE IL (.ssa) -&gt; QBE (amd64_sysv .s) -&gt; GCC (.o / Executable)</div>
+
+  <table>
+    <colgroup>
+      <col style="width: 18%;">
+      <col style="width: 24%;">
+      <col style="width: 58%;">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>Stage / Component</th>
+        <th>File(s)</th>
+        <th>Core Responsibility</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>CLI Driver</strong></td>
+        <td><code>src/cminorcc.py</code></td>
+        <td>Handles CLI arguments, <code>--check</code> semantic-only validation mode, and output file generation.</td>
+      </tr>
+      <tr>
+        <td><strong>Lexer &amp; Parser</strong></td>
+        <td><code>src/lexer.py</code>, <code>src/parser.py</code></td>
+        <td>Converts raw C Minor source into tokens and builds an Abstract Syntax Tree (AST) representing functions, blocks, declarations, loops, conditionals, and expressions.</td>
+      </tr>
+      <tr>
+        <td><strong>Semantic Analyzer</strong></td>
+        <td><code>src/sema.py</code></td>
+        <td>Enforces lexical scoping, function and variable declarations, <code>int main(void)</code> signature rules, parameter limits (up to 6 parameters), duplicate parameter detection, void return/expression rules, and loop-only <code>break</code> / <code>continue</code> usage.</td>
+      </tr>
+      <tr>
+        <td><strong>Code Generator</strong></td>
+        <td><code>src/codegen.py</code></td>
+        <td>Emits human-readable Student IR alongside QBE SSA intermediate representation (<code>alloc4</code>, <code>loadw</code>, <code>storew</code>, <code>call</code>, <code>jnz</code>, <code>jmp</code>, <code>ret</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Backend &amp; Linker</strong></td>
+        <td><code>qbe</code>, <code>gcc</code></td>
+        <td>Lowers QBE SSA to System V AMD64 assembly (<code>-t amd64_sysv</code>), assembles to an object file (<code>.o</code>), and links (<code>-no-pie</code>) into an executable binary.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Implemented Language Features</h2>
+  <h3>3.1 Functions, Recursion, and Calling Convention</h3>
+  <p>Supports <code>int</code> and <code>void</code> function return types and requires <code>int main(void)</code> as the program entry point.</p>
+  <p>Supports direct and recursive function calls as well as multi-argument calls lowered according to the System V AMD64 ABI (<code>%edi</code>, <code>%esi</code>, etc.).</p>
+
+  <h3>3.2 Scoping and Variable Declarations</h3>
+  <p>Supports block-scoped local variable declarations with optional initializers.</p>
+  <p>Rejects duplicate declarations within the same lexical scope and catches references to undeclared variables.</p>
+
+  <h3>3.3 Control Flow and Loop Constructs</h3>
+  <p>Supports <code>if</code> / <code>else</code> conditional branching, <code>while</code> loops, and <code>for</code> loops, including nested loops.</p>
+  <p>Supports <code>break</code> and <code>continue</code> statements lowered to loop exit and loop continuation/step labels respectively.</p>
+
+  <h3>3.4 Expressions and Short-Circuit Evaluation</h3>
+  <p>Supports arithmetic operators (<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code>), relational/equality comparisons (<code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>), unary operators (<code>-</code>, <code>!</code>), and variable assignment.</p>
+  <p>Implements short-circuit evaluation for logical <code>&amp;&amp;</code> and <code>||</code> in <code>codegen.py</code> so the right-hand operand is skipped when the result is already determined by the left operand (preventing unintended evaluation or division by zero).</p>
+
+  <h3>3.5 Semantic Validation &amp; Error Exit Status</h3>
+  <p>Returns a non-zero exit status (<code>1</code>) when <code>--check</code> or compilation encounters invalid semantics, including undeclared identifiers, duplicate parameters, returning values from void functions, or using <code>break</code> / <code>continue</code> outside a loop.</p>
+
+  <h2>4. Project Directory Tree</h2>
+  <pre class="tree-box">~/cminor/
+├── README.md
+├── run_tests.sh
+├── src/
+│   ├── cminorcc.py
+│   ├── lexer.py
+│   ├── parser.py
+│   ├── sema.py
+│   └── codegen.py
+├── tests/
+│   ├── err_break_outside.cm
+│   ├── err_dup_param.cm
+│   ├── err_undeclared.cm
+│   ├── err_void_ret.cm
+│   ├── t1.cm ... t7.cm
+│   └── t1.exp ... t7.exp
+└── m1_smoke/
+    └── suite/
+        └── t1.ssa, t1.s, t1.o, t1 ... (generated artifacts for t1..t7)</pre>
+
+  <h2>5. Exact Build &amp; Test Commands</h2>
+  <h3>5.1 Run the Full Regression Suite</h3>
+  <pre class="cmd-box">chmod +x ~/cminor/run_tests.sh
+~/cminor/run_tests.sh</pre>
+
+  <h3>5.2 Semantic Check Only (--check)</h3>
+  <pre class="cmd-box">PYTHONPATH="$HOME/cminor/src" python3 "$HOME/cminor/src/cminorcc.py" --check "$HOME/cminor/tests/err_undeclared.cm"
+echo "exit=$?"</pre>
+
+  <h3>5.3 Compile, Lower, Assemble, Link, and Run a Single Program (t5.cm)</h3>
+  <pre class="cmd-box">mkdir -p "$HOME/cminor/m1_smoke/suite"
+PYTHONPATH="$HOME/cminor/src" python3 "$HOME/cminor/src/cminorcc.py" "$HOME/cminor/tests/t5.cm" -o "$HOME/cminor/m1_smoke/suite/t5.ssa"
+qbe -t amd64_sysv -o "$HOME/cminor/m1_smoke/suite/t5.s" "$HOME/cminor/m1_smoke/suite/t5.ssa"
+gcc -c "$HOME/cminor/m1_smoke/suite/t5.s" -o "$HOME/cminor/m1_smoke/suite/t5.o"
+gcc -no-pie "$HOME/cminor/m1_smoke/suite/t5.o" -o "$HOME/cminor/m1_smoke/suite/t5"
+"$HOME/cminor/m1_smoke/suite/t5"
+echo "exit=$?"</pre>
+
+  <h3>5.4 Inspect Generated QBE IL (.ssa) and Assembly (.s)</h3>
+  <pre class="cmd-box">cat "$HOME/cminor/m1_smoke/suite/t5.ssa"
+cat "$HOME/cminor/m1_smoke/suite/t5.s"</pre>
+
+  <h2>6. Test Suite &amp; Verification Results</h2>
+  <p>Regression tests live in <code>~/cminor/tests</code> and are executed via <code>~/cminor/run_tests.sh</code>, writing build and runtime artifacts under <code>~/cminor/m1_smoke/suite</code>. Negative tests (<code>err_*.cm</code>) are checked with <code>cminorcc.py --check</code> for exit code <code>1</code>, while positive tests (<code>t1.cm</code> - <code>t7.cm</code>) are compiled via <code>cminorcc.py -&gt; qbe -&gt; gcc</code> and compared against <code>.exp</code> exit codes.</p>
+
+  <table>
+    <colgroup>
+      <col style="width: 19%;">
+      <col style="width: 17%;">
+      <col style="width: 34%;">
+      <col style="width: 10%;">
+      <col style="width: 10%;">
+      <col style="width: 10%;">
+    </colgroup>
+    <thead>
+      <tr>
+        <th>Test Case</th>
+        <th>Test Type</th>
+        <th>Purpose / Coverage</th>
+        <th>Expected</th>
+        <th>Actual</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code>err_undeclared</code></td><td>Negative (<code>--check</code>)</td><td>Undeclared identifier detection</td><td>Exit 1</td><td>Exit 1</td><td class="status-pass">PASS</td></tr>
+      <tr><td><code>err_break_outside</code></td><td>Negative (<code>--check</code>)</td><td><code>break</code> placed outside a loop</td><td>Exit 1</td><td>Exit 1</td><td class="status-pass">PASS</td></tr>
+      <tr><td><code>err_dup_param</code></td><td>Negative (<code>--check</code>)</td><td>Duplicate parameter name in function signature</td><td>Exit 1</td><td>Exit 1</td><td class="status-pass">PASS</td></tr>
+      <tr><td><code>err_void_ret</code></td><td>Negative (<code>--check</code>)</td><td>Returning a value from a <code>void</code> function</td><td>Exit 1</td><td>Exit 1</td><td class="status-pass">PASS</td></tr>
+      <tr><td><code>t1</code></td><td>Positive (End-to-end)</td><td>Minimal program compilation and execution</td><td>Exit 0</td><td>Exit 0</td><td class="status-pass">PASS</td></tr>
+      <tr><td><code>t2</code></td><td>Positive (End-to-end)</td><td>Local variables, arithmetic, and return value</td><td>Exit 10</td><td>Exit 10</td><td class="status-pass">PASS</td></tr>
+      <tr><td><code>t3</code></td><td>Positive (End-to-end)</td><td>Conditional branching and loop accumulation</td><td>Exit 15</td><td>Exit 15</td><td class="status-pass">PASS</td></tr>
+      <tr><td><code>t4</code></td><td>Positive (End-to-end)</td><td>Control flow and loop execution</td><td>Exit 18</td><td>Exit 18</td><td class="status-pass">PASS</td></tr>
+      <tr><td><code>t5</code></td><td>Positive (End-to-end)</td><td>Recursive <code>fact</code> and multi-arg <code>add</code> calls</td><td>Exit 130</td><td>Exit 130</td><td class="status-pass">PASS</td></tr>
+      <tr><td><code>t6</code></td><td>Positive (End-to-end)</td><td>Operator precedence and short-circuit <code>&amp;&amp;</code> / <code>||</code></td><td>Exit 14</td><td>Exit 14</td><td class="status-pass">PASS</td></tr>
+      <tr><td><code>t7</code></td><td>Positive (End-to-end)</td><td>Nested loops with <code>break</code> / <code>continue</code> and recursion</td><td>Exit 18</td><td>Exit 18</td><td class="status-pass">PASS</td></tr>
+    </tbody>
+  </table>
+
+  <div class="summary-box">Summary: 11 passed, 0 failed (100% pass rate).</div>
+
+  <h2>7. Conclusion</h2>
+  <p>The C Minor compiler successfully lowers valid C Minor programs to native Linux x86-64 binaries via QBE SSA and GCC while catching invalid constructs during semantic analysis. All 11 automated tests in <code>run_tests.sh</code> pass consistently.</p>
+</body>
+</html>

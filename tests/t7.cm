@@ -1,0 +1,26 @@
+int sum_to(int n) {
+    if (n <= 0) {
+        return 0;
+    }
+    return n + sum_to(n - 1);
+}
+
+int main(void) {
+    int total = 0;
+    int i = 0;
+    while (i < 5) {
+        i = i + 1;
+        if (i == 3) {
+            continue;
+        }
+        int j = 0;
+        while (j < 10) {
+            j = j + 1;
+            if (j == 3) {
+                break;
+            }
+            total = total + 1;
+        }
+    }
+    return total + sum_to(4);
+}

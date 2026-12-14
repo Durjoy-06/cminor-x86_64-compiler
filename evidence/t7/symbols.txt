@@ -1,0 +1,7 @@
+NAME	KIND	TYPE	SCOPE	LOC	INFO
+sum_to	function	int(int)	file	tests/t7.cm:1:1	defined
+main	function	int(void)	file	tests/t7.cm:8:1	defined
+n	param	int	func:sum_to:arg0	tests/t7.cm:1:1	in sum_to
+total	local	int	func:main:b1_8	tests/t7.cm:9:5	
+i	local	int	func:main:b1_8	tests/t7.cm:10:5	
+j	local	int	func:main:b1_8:while:b3_11	tests/t7.cm:16:9	
